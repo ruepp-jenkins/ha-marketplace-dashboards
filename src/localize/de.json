@@ -5,5 +5,27 @@
     "entity": "Entität",
     "display_name": "Name (optional)",
     "not_found": "Entität nicht gefunden: {entity}"
+  },
+  "blikvm": {
+    "screen": "Bildschirm des Computers",
+    "device": "BliKVM-Gerät",
+    "title": "Titel (optional)",
+    "no_device": "Wähle ein Ruepp-BliKVM-Gerät aus.",
+    "no_signal": "Kein Videosignal",
+    "control": "Maus und Tastatur",
+    "fullscreen": "Vollbild",
+    "channel": "KVM-Kanal",
+    "media": "Virtuelles Medium",
+    "nothing_mounted": "Nichts eingebunden",
+    "confirm": "Zum Bestätigen erneut klicken.",
+    "type_text": "Text, der auf dem Computer getippt wird",
+    "layout": "Tastaturlayout",
+    "send": "Senden",
+    "screen_card_name": "Ruepp BliKVM Bildschirm",
+    "screen_card_description": "Live-Bild mit Auswahl des KVM-Kanals.",
+    "info_card_name": "Ruepp BliKVM Informationen",
+    "info_card_description": "Alle Statuswerte eines BliKVM.",
+    "control_card_name": "Ruepp BliKVM Steuerung",
+    "control_card_description": "Bildschirm, Strom, virtuelle Medien, Wake-on-LAN und Texteingabe."
   }
 }

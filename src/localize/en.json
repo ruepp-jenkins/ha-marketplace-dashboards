@@ -5,5 +5,27 @@
     "entity": "Entity",
     "display_name": "Name (optional)",
     "not_found": "Entity not found: {entity}"
+  },
+  "blikvm": {
+    "screen": "Screen of the computer",
+    "device": "BliKVM device",
+    "title": "Title (optional)",
+    "no_device": "Select a Ruepp BliKVM device.",
+    "no_signal": "No video signal",
+    "control": "Mouse and keyboard",
+    "fullscreen": "Full screen",
+    "channel": "KVM channel",
+    "media": "Virtual media",
+    "nothing_mounted": "Nothing mounted",
+    "confirm": "Click again to confirm.",
+    "type_text": "Text to type on the computer",
+    "layout": "Keyboard layout",
+    "send": "Send",
+    "screen_card_name": "Ruepp BliKVM screen",
+    "screen_card_description": "Live screen with KVM channel selection.",
+    "info_card_name": "Ruepp BliKVM information",
+    "info_card_description": "All status values of a BliKVM.",
+    "control_card_name": "Ruepp BliKVM control",
+    "control_card_description": "Screen, power, virtual media, Wake-on-LAN and text input."
   }
 }

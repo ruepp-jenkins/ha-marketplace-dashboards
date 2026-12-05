@@ -12,7 +12,11 @@ const hass: HomeAssistant = {
       attributes: { friendly_name: "<b>Demo</b>" },
     },
   },
+  entities: {},
   formatEntityState: (stateObj) => stateObj.state,
+  formatEntityName: (stateObj) => stateObj.entity_id,
+  callService: async () => undefined,
+  hassUrl: (path) => path,
 };
 
 async function render(entity: string): Promise<RueppEntityCard> {

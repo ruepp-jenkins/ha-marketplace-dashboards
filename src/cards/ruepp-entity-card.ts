@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { localize } from "../localize";
+import { showMoreInfo } from "../shared/events";
 import { registerCard } from "../shared/register";
 import type { HomeAssistant } from "../shared/types";
 
@@ -105,13 +106,7 @@ export class RueppEntityCard extends LitElement {
   }
 
   private showDetails(): void {
-    this.dispatchEvent(
-      new CustomEvent("hass-more-info", {
-        bubbles: true,
-        composed: true,
-        detail: { entityId: this.config?.entity },
-      }),
-    );
+    if (this.config) showMoreInfo(this, this.config.entity);
   }
 }
 

@@ -18,12 +18,27 @@ Requires Home Assistant 2026.11 or newer.
 | Card | Purpose |
 | --- | --- |
 | `custom:ruepp-entity-card` | Shows one entity and opens its details |
+| `custom:ruepp-blikvm-screen-card` | Live screen and KVM channel |
+| `custom:ruepp-blikvm-info-card` | All status values of a BliKVM |
+| `custom:ruepp-blikvm-control-card` | Screen, power, virtual media, Wake-on-LAN, text input |
 
 ```yaml
 type: custom:ruepp-entity-card
 entity: sun.sun
 name: Sun # optional
 ```
+
+## BliKVM cards
+
+They need the [Ruepp BliKVM](https://github.com/ruepp-jenkins/ha-marketplace-integration-blikvm)
+integration. Pick the device in the card editor:
+
+```yaml
+type: custom:ruepp-blikvm-control-card
+device_id: <chosen in the editor>
+```
+
+Mouse and keyboard input is off until you press **Mouse and keyboard** on the card.
 
 ## Development
 

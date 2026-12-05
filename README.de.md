@@ -18,12 +18,22 @@ Benötigt Home Assistant 2026.11 oder neuer.
 | Karte | Zweck |
 | --- | --- |
 | `custom:ruepp-entity-card` | Zeigt eine Entität und öffnet deren Details |
+| `custom:ruepp-blikvm-screen-card` | Live-Bild und KVM-Kanal |
+| `custom:ruepp-blikvm-info-card` | Alle Statuswerte eines BliKVM |
+| `custom:ruepp-blikvm-control-card` | Bild, Strom, virtuelle Medien, Wake-on-LAN, Texteingabe |
 
 ```yaml
 type: custom:ruepp-entity-card
 entity: sun.sun
 name: Sonne # optional
 ```
+
+## BliKVM-Karten
+
+Sie benötigen die Integration
+[Ruepp BliKVM](https://github.com/ruepp-jenkins/ha-marketplace-integration-blikvm).
+Das Gerät wird im Karteneditor ausgewählt. Maus- und Tastatureingaben sind aus, bis du
+auf der Karte **Maus und Tastatur** drückst.
 
 ## Lizenz
 
