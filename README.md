@@ -33,7 +33,7 @@ docker build --target check .   # format, lint, types, tests, build, validation
 
 Add a card as `src/cards/ruepp-<name>-card.ts`, import it in `src/index.ts` and add
 its texts to both files in `src/localize/`. To release, raise `version` in
-`package.json`, update the changelog and merge to `main`.
+`package.json`, update the changelog and merge to `master`.
 
 ## License
 
