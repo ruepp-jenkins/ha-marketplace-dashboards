@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.2
+
+- Mouse and keyboard can be switched on and off in full screen.
+
 ## 0.2.1
 
 - Full screen also works where the browser or app offers none: the picture then fills

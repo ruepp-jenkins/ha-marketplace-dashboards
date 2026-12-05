@@ -1,6 +1,6 @@
 {
   "name": "ruepp-dashboards",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Dashboard cards for the Ruepp Home Assistant integrations",
   "license": "MIT",
   "author": "Stefan Ruepp",

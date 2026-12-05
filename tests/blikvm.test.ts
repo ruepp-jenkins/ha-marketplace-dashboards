@@ -113,7 +113,12 @@ describe("BliKVM cards", () => {
     screen.querySelector<HTMLButtonElement>(".fullscreen")!.click();
     await element.updateComplete;
     expect(screen.querySelector(".frame.expanded")).not.toBeNull();
-    screen.querySelector<HTMLButtonElement>(".toggle")!.click();
+    const toggle = screen.querySelector<HTMLButtonElement>(".tools .toggle")!;
+    toggle.click();
+    await element.updateComplete;
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    // Keys on the tools stay in the browser.
+    toggle.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter", bubbles: true }));
     screen.querySelector<HTMLButtonElement>(".close")!.click();
     await element.updateComplete;
     expect(screen.querySelector(".frame.expanded")).toBeNull();

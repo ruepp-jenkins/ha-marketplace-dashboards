@@ -27,6 +27,7 @@ export class RueppBlikvmScreen extends LitElement {
   @state() private streamUrl = "";
   /** Fills the window, for clients without a real full screen. */
   @state() private expanded = false;
+  @state() private nativeFullscreen = false;
 
   private queue: Promise<unknown> = Promise.resolve();
   private retry?: ReturnType<typeof setTimeout>;
@@ -74,13 +75,29 @@ export class RueppBlikvmScreen extends LitElement {
       padding: 0;
       border: 0;
     }
-    button.close {
+    /* In the middle: the corners of a desktop hold window buttons and menus. */
+    .tools {
       position: absolute;
-      top: max(8px, env(safe-area-inset-top));
-      right: max(8px, env(safe-area-inset-right));
+      top: max(4px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      opacity: 0.6;
+      cursor: default;
+    }
+    .tools:hover,
+    .tools:focus-within {
+      opacity: 1;
+    }
+    .tools button {
+      white-space: nowrap;
       color: #fff;
-      background: rgb(0 0 0 / 60%);
+      background: rgb(0 0 0 / 70%);
       border-color: #fff;
+    }
+    .tools button[aria-pressed="true"] {
+      background: var(--primary-color);
     }
     .overlay {
       position: absolute;
@@ -126,6 +143,7 @@ export class RueppBlikvmScreen extends LitElement {
     clearTimeout(this.retry);
     clearTimeout(this.fullscreenCheck);
     this.expanded = false;
+    this.nativeFullscreen = false;
     // Close the stream: a detached image would keep loading it.
     this.renderRoot.querySelector("img")?.removeAttribute("src");
     this.streamUrl = "";
@@ -154,18 +172,7 @@ export class RueppBlikvmScreen extends LitElement {
         <button type="button" class="fullscreen" @click=${this.fullscreen}>
           ${localize(language, "blikvm.fullscreen")}
         </button>
-        ${
-          this.allowControl
-            ? html`<button
-                type="button"
-                class="toggle"
-                aria-pressed=${this.control ? "true" : "false"}
-                @click=${this.toggleControl}
-              >
-                ${localize(language, "blikvm.control")}
-              </button>`
-            : nothing
-        }
+        ${this.allowControl ? this.renderToggle() : nothing}
       </div>
       <div
         class="frame ${this.control ? "control" : ""} ${this.expanded ? "expanded" : ""}"
@@ -175,7 +182,25 @@ export class RueppBlikvmScreen extends LitElement {
         @wheel=${this.onWheel}
         @click=${this.onClick}
         @contextmenu=${this.onContextMenu}
+        @fullscreenchange=${this.onFullscreenChange}
       >
+        ${
+          this.expanded || this.nativeFullscreen
+            ? html`<div
+                class="tools"
+                @click=${this.keepFromComputer}
+                @contextmenu=${this.keepFromComputer}
+                @keydown=${this.keepFromComputer}
+                @keyup=${this.keepFromComputer}
+                @wheel=${this.keepFromComputer}
+              >
+                ${this.allowControl ? this.renderToggle() : nothing}
+                <button type="button" class="close" @click=${this.leaveFullscreen}>
+                  ${localize(language, "blikvm.close")}
+                </button>
+              </div>`
+            : nothing
+        }
         ${
           this.streamUrl
             ? html`<img
@@ -187,19 +212,23 @@ export class RueppBlikvmScreen extends LitElement {
             : nothing
         }
         ${
-          this.expanded
-            ? html`<button type="button" class="close" @click=${this.collapse}>
-                ${localize(language, "blikvm.close")}
-              </button>`
-            : nothing
-        }
-        ${
           noSignal
             ? html`<div class="overlay">${localize(language, "blikvm.no_signal")}</div>`
             : nothing
         }
       </div>
     `;
+  }
+
+  private renderToggle() {
+    return html`<button
+      type="button"
+      class="toggle"
+      aria-pressed=${this.control ? "true" : "false"}
+      @click=${this.toggleControl}
+    >
+      ${localize(this.hass?.language, "blikvm.control")}
+    </button>`;
   }
 
   private onStreamError(): void {
@@ -232,10 +261,18 @@ export class RueppBlikvmScreen extends LitElement {
     }, FULLSCREEN_WAIT_MS);
   }
 
-  private collapse(event: Event): void {
-    // The button lies on the picture: do not click on the computer.
-    event.stopPropagation();
+  private onFullscreenChange(): void {
+    this.nativeFullscreen = !!this.shadowRoot?.fullscreenElement;
+  }
+
+  private leaveFullscreen(): void {
     this.expanded = false;
+    if (this.shadowRoot?.fullscreenElement) void document.exitFullscreen();
+  }
+
+  /** The tools lie on the picture: their events are not meant for the computer. */
+  private keepFromComputer(event: Event): void {
+    event.stopPropagation();
   }
 
   override updated(): void {
