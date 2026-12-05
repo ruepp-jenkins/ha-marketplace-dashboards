@@ -5,10 +5,12 @@ import { localize } from "../localize";
 import type { HassEntity, HomeAssistant } from "../shared/types";
 import { DOMAIN } from "./device";
 import { chord, isModifier, isSupportedKey } from "./keys";
+import { pointOnPicture } from "./pointer";
 
 const RETRY_MS = 3000;
 const SCROLL_INTERVAL_MS = 100;
 const SCROLL_STEP = 3;
+const FULLSCREEN_WAIT_MS = 500;
 
 /**
  * The live picture of the controlled computer. Input is only forwarded after the
@@ -23,11 +25,14 @@ export class RueppBlikvmScreen extends LitElement {
 
   @state() private control = false;
   @state() private streamUrl = "";
+  /** Fills the window, for clients without a real full screen. */
+  @state() private expanded = false;
 
   private queue: Promise<unknown> = Promise.resolve();
   private retry?: ReturnType<typeof setTimeout>;
   private lastScroll = 0;
   private loneModifier = "";
+  private fullscreenCheck?: ReturnType<typeof setTimeout>;
 
   static override styles = css`
     .frame {
@@ -50,6 +55,32 @@ export class RueppBlikvmScreen extends LitElement {
     }
     .frame:focus-visible {
       outline: 2px solid var(--primary-color);
+    }
+    .frame:fullscreen img,
+    .frame.expanded img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .frame.expanded {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    button.close {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      color: #fff;
+      background: rgb(0 0 0 / 60%);
+      border-color: #fff;
     }
     .overlay {
       position: absolute;
@@ -93,6 +124,8 @@ export class RueppBlikvmScreen extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this.onVisibility);
     clearTimeout(this.retry);
+    clearTimeout(this.fullscreenCheck);
+    this.expanded = false;
     // Close the stream: a detached image would keep loading it.
     this.renderRoot.querySelector("img")?.removeAttribute("src");
     this.streamUrl = "";
@@ -117,25 +150,25 @@ export class RueppBlikvmScreen extends LitElement {
     const language = this.hass?.language;
     const noSignal = this.signal?.state === "off";
     return html`
-      ${
-        this.allowControl
-          ? html`<div class="bar">
-              <button type="button" @click=${this.fullscreen}>
-                ${localize(language, "blikvm.fullscreen")}
-              </button>
-              <button
+      <div class="bar">
+        <button type="button" class="fullscreen" @click=${this.fullscreen}>
+          ${localize(language, "blikvm.fullscreen")}
+        </button>
+        ${
+          this.allowControl
+            ? html`<button
                 type="button"
                 class="toggle"
                 aria-pressed=${this.control ? "true" : "false"}
                 @click=${this.toggleControl}
               >
                 ${localize(language, "blikvm.control")}
-              </button>
-            </div>`
-          : nothing
-      }
+              </button>`
+            : nothing
+        }
+      </div>
       <div
-        class="frame ${this.control ? "control" : ""}"
+        class="frame ${this.control ? "control" : ""} ${this.expanded ? "expanded" : ""}"
         tabindex=${this.control ? 0 : -1}
         @keydown=${this.onKeyDown}
         @keyup=${this.onKeyUp}
@@ -151,6 +184,13 @@ export class RueppBlikvmScreen extends LitElement {
                 draggable="false"
                 @error=${this.onStreamError}
               />`
+            : nothing
+        }
+        ${
+          this.expanded
+            ? html`<button type="button" class="close" @click=${this.collapse}>
+                ${localize(language, "blikvm.close")}
+              </button>`
             : nothing
         }
         ${
@@ -178,7 +218,36 @@ export class RueppBlikvmScreen extends LitElement {
   }
 
   private fullscreen(): void {
-    void this.renderRoot.querySelector(".frame")?.requestFullscreen?.();
+    const frame = this.renderRoot.querySelector<HTMLElement>(".frame");
+    if (!frame) return;
+    if (!frame.requestFullscreen) {
+      this.expanded = true;
+      return;
+    }
+    void Promise.resolve(frame.requestFullscreen()).catch(() => undefined);
+    // Some app views accept the request and then do nothing.
+    clearTimeout(this.fullscreenCheck);
+    this.fullscreenCheck = setTimeout(() => {
+      if (!this.shadowRoot?.fullscreenElement) this.expanded = true;
+    }, FULLSCREEN_WAIT_MS);
+  }
+
+  private collapse(event: Event): void {
+    // The button lies on the picture: do not click on the computer.
+    event.stopPropagation();
+    this.expanded = false;
+  }
+
+  override updated(): void {
+    const frame = this.renderRoot.querySelector<HTMLElement>(".frame");
+    // The top layer keeps the picture above the dashboard, whatever surrounds it.
+    if (!frame?.showPopover) return;
+    if (this.expanded && !frame.hasAttribute("popover")) {
+      frame.setAttribute("popover", "manual");
+      frame.showPopover();
+    } else if (!this.expanded && frame.hasAttribute("popover")) {
+      frame.removeAttribute("popover");
+    }
   }
 
   /** Commands run one after the other so the computer receives them in order. */
@@ -197,14 +266,13 @@ export class RueppBlikvmScreen extends LitElement {
     const image = this.renderRoot.querySelector("img");
     if (!this.control || !image) return;
     event.preventDefault();
-    const box = image.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const within = (value: number) => Math.min(1, Math.max(0, value));
-    this.send("mouse_click", {
-      button,
-      x: within((event.clientX - box.left) / box.width),
-      y: within((event.clientY - box.top) / box.height),
-    });
+    const point = pointOnPicture(
+      image.getBoundingClientRect(),
+      { width: image.naturalWidth, height: image.naturalHeight },
+      event.clientX,
+      event.clientY,
+    );
+    if (point) this.send("mouse_click", { button, ...point });
   }
 
   private onClick(event: MouseEvent): void {
@@ -225,6 +293,9 @@ export class RueppBlikvmScreen extends LitElement {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
+    if (!this.control && this.expanded && event.code === "Escape") {
+      this.expanded = false;
+    }
     if (!this.control || !isSupportedKey(event.code)) return;
     event.preventDefault();
     event.stopPropagation();

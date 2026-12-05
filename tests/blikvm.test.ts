@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../src/index";
 import { chord, isSupportedKey } from "../src/blikvm/keys";
+import { pointOnPicture } from "../src/blikvm/pointer";
 import type { BlikvmCard } from "../src/blikvm/base-card";
 import type { HassEntity, HomeAssistant } from "../src/shared/types";
 
@@ -105,6 +106,20 @@ describe("BliKVM cards", () => {
     );
   });
 
+  it("fill the window where there is no full screen", async () => {
+    const { hass, callService } = fakeHass();
+    const screen = await screenOf(await render("ruepp-blikvm-screen-card", hass));
+    const element = screen.host as BlikvmCard;
+    screen.querySelector<HTMLButtonElement>(".fullscreen")!.click();
+    await element.updateComplete;
+    expect(screen.querySelector(".frame.expanded")).not.toBeNull();
+    screen.querySelector<HTMLButtonElement>(".toggle")!.click();
+    screen.querySelector<HTMLButtonElement>(".close")!.click();
+    await element.updateComplete;
+    expect(screen.querySelector(".frame.expanded")).toBeNull();
+    expect(callService).not.toHaveBeenCalled();
+  });
+
   it("need a second click for the power button", async () => {
     const { hass, callService } = fakeHass();
     const root = await render("ruepp-blikvm-control-card", hass);
@@ -160,5 +175,17 @@ describe("keys", () => {
   it("ignores keys the device does not know", () => {
     expect(isSupportedKey("MediaPlayPause")).toBe(false);
     expect(isSupportedKey("F12")).toBe(true);
+  });
+});
+
+describe("pointer", () => {
+  const box = { left: 0, top: 0, width: 1000, height: 1000 };
+  const wide = { width: 1920, height: 960 };
+
+  it("measures on the picture, not on the bars around it", () => {
+    const point = pointOnPicture(box, wide, 250, 500);
+    expect(point?.x).toBeCloseTo(0.25);
+    expect(point?.y).toBeCloseTo(0.5);
+    expect(pointOnPicture(box, wide, 500, 100)).toBeUndefined();
   });
 });

@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.1
+
+- Full screen also works where the browser or app offers none: the picture then fills
+  the window.
+- The full screen button is there without the permission for input, too.
+
 ## 0.2.0
 
 - BliKVM cards: screen, information and control (requires Ruepp BliKVM).

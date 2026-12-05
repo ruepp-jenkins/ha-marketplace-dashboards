@@ -26,6 +26,7 @@
     "info_card_name": "Ruepp BliKVM Informationen",
     "info_card_description": "Alle Statuswerte eines BliKVM.",
     "control_card_name": "Ruepp BliKVM Steuerung",
-    "control_card_description": "Bildschirm, Strom, virtuelle Medien, Wake-on-LAN und Texteingabe."
+    "control_card_description": "Bildschirm, Strom, virtuelle Medien, Wake-on-LAN und Texteingabe.",
+    "close": "Schließen"
   }
 }

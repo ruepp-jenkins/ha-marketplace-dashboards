@@ -26,6 +26,7 @@
     "info_card_name": "Ruepp BliKVM information",
     "info_card_description": "All status values of a BliKVM.",
     "control_card_name": "Ruepp BliKVM control",
-    "control_card_description": "Screen, power, virtual media, Wake-on-LAN and text input."
+    "control_card_description": "Screen, power, virtual media, Wake-on-LAN and text input.",
+    "close": "Close"
   }
 }
