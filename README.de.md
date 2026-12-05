@@ -1,0 +1,30 @@
+# Ruepp Dashboards
+
+[English](README.md)
+
+Dashboard-Karten für Home Assistant, gemeinsam genutzt von allen
+Ruepp-Integrationen. Die Oberfläche gibt es auf Englisch und Deutsch.
+
+## Installation
+
+Benötigt Home Assistant 2026.11 oder neuer.
+
+1. **Einstellungen → Marketplace → Aus Link hinzufügen** öffnen.
+2. `ruepp-jenkins/ha-marketplace-dashboards` eingeben und **Ruepp Dashboards** installieren.
+3. Browser neu laden.
+
+## Karten
+
+| Karte | Zweck |
+| --- | --- |
+| `custom:ruepp-entity-card` | Zeigt eine Entität und öffnet deren Details |
+
+```yaml
+type: custom:ruepp-entity-card
+entity: sun.sun
+name: Sonne # optional
+```
+
+## Lizenz
+
+[MIT](LICENSE)

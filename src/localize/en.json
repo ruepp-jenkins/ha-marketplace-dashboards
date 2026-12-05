@@ -1,0 +1,9 @@
+{
+  "entity_card": {
+    "name": "Ruepp entity card",
+    "description": "Shows one entity and opens its details.",
+    "entity": "Entity",
+    "display_name": "Name (optional)",
+    "not_found": "Entity not found: {entity}"
+  }
+}

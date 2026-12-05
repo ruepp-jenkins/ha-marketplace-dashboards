@@ -1,0 +1,40 @@
+# Ruepp Dashboards
+
+[Deutsch](README.de.md)
+
+Dashboard cards for Home Assistant, shared by all Ruepp integrations. The user
+interface is available in English and German.
+
+## Installation
+
+Requires Home Assistant 2026.11 or newer.
+
+1. Open **Settings → Marketplace → Add from link**.
+2. Enter `ruepp-jenkins/ha-marketplace-dashboards` and install **Ruepp Dashboards**.
+3. Reload the browser.
+
+## Cards
+
+| Card | Purpose |
+| --- | --- |
+| `custom:ruepp-entity-card` | Shows one entity and opens its details |
+
+```yaml
+type: custom:ruepp-entity-card
+entity: sun.sun
+name: Sun # optional
+```
+
+## Development
+
+```bash
+docker build --target check .   # format, lint, types, tests, build, validation
+```
+
+Add a card as `src/cards/ruepp-<name>-card.ts`, import it in `src/index.ts` and add
+its texts to both files in `src/localize/`. To release, raise `version` in
+`package.json`, update the changelog and merge to `main`.
+
+## License
+
+[MIT](LICENSE)
