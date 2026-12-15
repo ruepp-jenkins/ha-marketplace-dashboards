@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.2.3
+
+- Updated the build tooling (Vite, ESLint, Prettier, typescript-eslint).
+
 ## 0.2.2
 
 - Mouse and keyboard can be switched on and off in full screen.
